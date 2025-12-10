@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice-to-Text Converter Bot</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="styles.css">
+    <!-- jsPDF library for PDF export with Unicode support -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2><img src="logo.png" alt="VoiceBot" class="logo-icon"> VoiceBot</h2>
+            </div>
+            <nav>
+                <ul>
+                    <li class="nav-item active" data-target="home-section">
+                        <span class="icon">🏠</span> Home
+                    </li>
+                    <li class="nav-item" data-target="translation-section">
+                        <span class="icon">🌐</span> Translation
+                    </li>
+                    <li class="nav-item" data-target="history-section">
+                        <span class="icon">📜</span> History
+                    </li>
+                    <li class="nav-item" data-target="settings-section">
+                        <span class="icon">⚙️</span> Settings
+                    </li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">🌙 Theme</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+
+            <!-- HOME SECTION -->
+            <section id="home-section" class="content-section active">
+                <header>
+                    <h1>Voice-to-Text Converter</h1>
+                    <p>Convert voice notes to structured text and chat with AI</p>
+                </header>
+
+                <div class="language-selector">
+                    <label for="language">Select Language:</label>
+                    <select id="language">
+                        <option value="en-US">English</option>
+                        <option value="hi-IN">Hindi</option>
+                        <option value="ta-IN">Tamil</option>
+                        <option value="te-IN">Telugu</option>
+                        <option value="bn-IN">Bengali</option>
+                        <option value="mr-IN">Marathi</option>
+                        <option value="gu-IN">Gujarati</option>
+                        <option value="kn-IN">Kannada</option>
+                        <option value="ml-IN">Malayalam</option>
+                        <option value="pa-IN">Punjabi</option>
+                        <option value="ur-IN">Urdu</option>
+                        <option value="or-IN">Odia</option>
+                        <option value="as-IN">Assamese</option>
+                    </select>
+                </div>
+
+                <div class="recording-section">
+                    <button id="record-btn" class="btn record-btn">🎤 Start Recording</button>
+                    <button id="stop-btn" class="btn stop-btn" disabled>⏹️ Stop Recording</button>
+                    <button id="retry-permission-btn" class="btn retry-btn">🔄 Retry Microphone Access</button>
+                    <div id="recording-status" class="status">Not recording</div>
+                    <div class="audio-upload">
+                        <label for="audio-file" class="btn upload-btn">📁 Upload Audio File</label>
+                        <button id="stop-upload-audio-btn" class="btn stop-btn" type="button">⏹️ Stop Uploaded
+                            Audio</button>
+                        <input type="file" id="audio-file" accept="audio/*" style="display: none;">
+                        <div id="upload-status" class="status">No file selected</div>
+                        <audio id="upload-audio-player" controls
+                            style="width: 100%; margin-top: 0.5rem; display: none;"></audio>
+                    </div>
+                </div>
+
+                <div class="output-section">
+                    <div class="output-box">
+                        <h3><span style="font-size: 1.5em;">📝</span> Transcribed Text:</h3>
+                        <textarea id="transcribed-text" readonly></textarea>
+                    </div>
+                    <div class="output-box">
+                        <h3><span style="font-size: 1.5em;">📋</span> Structured Text:</h3>
+                        <textarea id="structured-text" readonly></textarea>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button id="clear-btn" class="btn clear-btn">🗑️ Clear</button>
+                    <button id="save-btn" class="btn save-btn">💾 Save to History</button>
+                    <button id="export-btn" class="btn export-btn">📄 Export as PDF</button>
+                </div>
+
+                <div class="chatbot-section">
+                    <h3>Chat with Bot</h3>
+                    <div id="chat-messages" class="chat-messages"></div>
+                    <div class="chat-input">
+                        <input type="text" id="chat-input" placeholder="Type your message...">
+                        <button id="chat-send-btn" class="btn">💬 Send</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TRANSLATION SECTION -->
+            <section id="translation-section" class="content-section" style="display: none;">
+                <header>
+                    <h1>Voice Translator</h1>
+                    <p>Translate voice from one language to another in real-time</p>
+                </header>
+
+                <div class="translation-controls">
+                    <div class="lang-group">
+                        <label>From:</label>
+                        <select id="trans-source-lang">
+                            <option value="en-US">English</option>
+                            <option value="hi-IN">Hindi</option>
+                            <option value="ta-IN">Tamil</option>
+                            <!-- Add more as needed, or reuse the main list logic -->
+                        </select>
+                    </div>
+                    <div class="exchange-icon">⇄</div>
+                    <div class="lang-group">
+                        <label>To:</label>
+                        <select id="trans-target-lang">
+                            <option value="hi-IN">Hindi</option>
+                            <option value="en-US">English</option>
+                            <option value="ta-IN">Tamil</option>
+                            <option value="te-IN">Telugu</option>
+                            <option value="bn-IN">Bengali</option>
+                            <option value="es-ES">Spanish</option>
+                            <option value="fr-FR">French</option>
+                            <option value="de-DE">German</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="recording-section">
+                    <button id="trans-record-btn" class="btn record-btn">🎤 Start Translating</button>
+                    <button id="trans-stop-btn" class="btn stop-btn" disabled>⏹️ Stop</button>
+                    <div id="trans-status" class="status">Ready to translate</div>
+
+                    <div class="audio-upload"
+                        style="margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                        <label for="trans-audio-file" class="btn upload-btn">📁 Upload Audio to Translate</label>
+                        <input type="file" id="trans-audio-file" accept="audio/*" style="display: none;">
+                        <div id="trans-upload-status" class="status">No file selected</div>
+                    </div>
+                </div>
+
+                <div class="output-section">
+                    <div class="output-box">
+                        <h3>Original:</h3>
+                        <textarea id="trans-original-text" readonly></textarea>
+                    </div>
+                    <div class="output-box">
+                        <h3>Translated:</h3>
+                        <textarea id="trans-translated-text" readonly></textarea>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button id="trans-clear-btn" class="btn clear-btn">🗑️ Clear</button>
+                    <button id="trans-save-btn" class="btn save-btn">💾 Save to History</button>
+                    <button id="trans-export-btn" class="btn export-btn">📄 Export as PDF</button>
+                </div>
+            </section>
+
+            <!-- HISTORY SECTION -->
+            <section id="history-section" class="content-section" style="display: none;">
+                <header>
+                    <h1>Transcription History</h1>
+                </header>
+                <div class="history-toolbar"
+                    style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: center; padding: 0.5rem; background: var(--bg-secondary); border-radius: 8px;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" id="history-select-all"> Select All
+                    </label>
+                    <button id="history-delete-selected" class="btn btn-sm" style="background: #ff4444; color: white;"
+                        disabled>🗑️ Delete Selected</button>
+                    <button id="history-export-selected" class="btn btn-sm"
+                        style="background: var(--accent-color); color: white;" disabled>📄 Export Selected PDF</button>
+                </div>
+                <div id="history-list-container">
+                    <!-- History items will be injected here -->
+                    <div id="history-list"></div>
+                </div>
+            </section>
+
+            <!-- SETTINGS SECTION -->
+            <section id="settings-section" class="content-section" style="display: none;">
+                <header>
+                    <h1>Settings</h1>
+                </header>
+                <div class="settings-container">
+                    <div class="setting-item">
+                        <label><input type="checkbox" id="auto-send-chat"> Auto-send transcriptions to chat</label>
+                    </div>
+                    <div class="setting-item">
+                        <label><input type="checkbox" id="enable-notifications"> Enable notifications</label>
+                    </div>
+                    <div class="setting-item">
+                        <label><input type="checkbox" id="high-contrast"> High contrast mode</label>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
